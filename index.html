@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CN Squad — Ticketing Prototype</title>
+<style>
+:root{
+  --green:#8bd600; --green2:#9be000; --text:#172033; --muted:#69758a;
+  --line:#e3e7ed; --bg:#fbfbfc; --blue:#2f80ed; --orange:#e7a000;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#fff}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;background:#fff}
+.header{height:86px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 30px;gap:22px;position:fixed;left:0;right:0;top:0;background:#fff;z-index:20}
+.logo{width:150px;height:60px;object-fit:contain;object-position:left center}
+.collapse{font-size:27px;color:#171c25;width:28px}
+.header-title{font-size:30px;font-weight:700;color:#8bd600}
+.global-search{margin-left:auto;width:490px;height:58px;border:1px solid #aeb7c5;border-radius:10px;display:flex;align-items:center;padding:0 20px;color:#9ba5b4;font-size:16px}
+.global-search span:first-child{font-size:26px;margin-right:12px}
+.header-user{display:flex;align-items:center;gap:15px;margin-left:30px}
+.bell{font-size:24px;position:relative}.bell i{position:absolute;right:-9px;top:-8px;background:#ef3f43;color:#fff;border-radius:50%;font-size:11px;font-style:normal;width:21px;height:21px;text-align:center;padding-top:3px}
+.user-name{font-size:16px;font-weight:500}.avatar{width:54px;height:54px;background:#8bd600;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px}.moon{font-size:25px}
+.sidebar{position:fixed;left:0;top:86px;bottom:0;width:300px;border-right:1px solid #aeb7c5;background:#fff;padding:20px 20px 20px 30px;z-index:10}
+.nav-section{margin:4px 0 10px;color:#718096;font-size:15px}
+.nav-item{height:61px;display:flex;align-items:center;gap:15px;color:#526078;font-size:16px;padding:0 4px;border-radius:8px}
+.nav-item .ico{width:27px;text-align:center;font-size:24px;color:#526078}
+.nav-item.active{color:var(--green);font-weight:600}.nav-item.active .ico{color:var(--green)}
+.sidebar-user{position:absolute;left:18px;right:18px;bottom:20px;border-top:1px solid #aeb7c5;padding:26px 8px 0;display:flex;align-items:center;gap:12px}
+.sidebar-user .avatar{width:52px;height:52px}
+.sidebar-user strong{display:block;font-size:15px}.sidebar-user small{font-size:14px;color:#333}
+.main{margin-left:300px;padding:142px 34px 55px;min-height:100vh;background:#fff}
+.screen{display:none}.screen.active{display:block}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:25px}
+.page-head h1{font-size:29px;margin:0 0 7px;font-weight:750}.page-head p{margin:0;color:#68758a;font-size:16px}
+.primary{background:var(--green);border:1px solid var(--green);color:#111;font-weight:700;border-radius:9px;height:54px;padding:0 28px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-bottom:38px}
+.stat{height:138px;border:1px solid #dfe4eb;border-radius:15px;padding:27px 28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 2px #00000005}
+.stat .label{font-size:16px;color:#59657a;margin-bottom:8px}.stat .num{font-size:29px;font-weight:750}.stat:nth-child(1) .num{color:#287ff0}.stat:nth-child(2) .num{color:#cf9000}.stat:nth-child(4) .num{color:#0aab4f}
+.stat-icon{width:56px;height:56px;border-radius:11px;display:grid;place-items:center;font-size:25px;background:#edf5ff}.stat:nth-child(2) .stat-icon{background:#fff7e6}.stat:nth-child(3) .stat-icon{background:#eef0f3}.stat:nth-child(4) .stat-icon{background:#e8f8ee}
+.filters{display:flex;align-items:center;gap:10px;margin-bottom:25px}.tabs{display:flex;background:#f5f6f8;border-radius:16px;padding:0;overflow:hidden;flex:1}.tab{height:48px;border:0;background:transparent;padding:0 20px;color:#526078;font-size:15px}.tab.active{background:var(--green);color:#111;font-weight:600;border-radius:16px}
+.search-row{display:flex;gap:10px}.search{height:48px;border:1px solid #cfd6df;border-radius:9px;width:430px;padding:0 16px;color:#667085}.select{height:48px;border:1px solid #cfd6df;border-radius:9px;background:#fff;padding:0 14px;color:#526078}
+.table-wrap{border:1px solid #dfe4eb;border-radius:15px;overflow:hidden;min-height:770px;display:flex;flex-direction:column}
+table{width:100%;border-collapse:collapse}th,td{padding:20px 30px;border-bottom:1px solid #e7eaf0;text-align:left;font-size:15px}th{font-size:14px;color:#344054;background:#fafbfc;font-weight:650}td{color:#536075;height:80px}td:first-child{font-weight:700;color:#172033}.subject{color:#263349!important;font-weight:500!important}.priority,.status{display:inline-flex;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600}.medium{background:#e8f2ff;color:#287ff0}.high{background:#fff0df;color:#f28a00}.urgent{background:#ffe4e5;color:#ff2228}.low{background:#f0f2f5;color:#5e6877}.open{background:#fff5df;color:#c98a00}.progress{background:#e7f0ff;color:#287ff0}.completed{background:#e4f7ec;color:#08a34b}
+.actions{display:flex;gap:16px;color:#9aa2af;font-size:21px}.actions span{cursor:pointer}.actions .delete{color:#ff3b42}.footer{margin-top:auto;height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;color:#788499;font-size:15px}.pagination{display:flex;gap:10px}.pagination button{height:50px;padding:0 20px;border:1px solid #cfd6df;border-radius:10px;background:#fff;color:#526078}
+
+.overlay{position:fixed;inset:86px 0 0 300px;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:flex-start;justify-content:center;padding-top:230px}.overlay.show{display:flex}
+.modal{width:910px;background:#fff;border-radius:20px;padding:35px 44px 24px;box-shadow:0 15px 60px #0003}.modal-head{display:flex;justify-content:space-between;border-bottom:1px solid #e1e5eb;padding-bottom:25px;margin-bottom:28px}.modal-head h2{margin:0;font-size:23px}.close{border:0;background:none;font-size:23px;color:#718096}.field{margin-bottom:22px}.field label{display:block;font-weight:650;color:#344054;font-size:15px;margin-bottom:10px}.field input,.field textarea,.field select{width:100%;border:1px solid #cbd3df;border-radius:9px;padding:0 14px;height:60px;outline:none;color:#4c596c;background:#fff}.field textarea{height:170px;padding-top:15px;resize:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}.upload{height:160px;border:1px dashed #cbd3df;border-radius:10px;display:grid;place-items:center;text-align:center;color:#7d8798}.upload strong{color:#8bd600}.modal-foot{border-top:1px solid #e1e5eb;margin-top:25px;padding-top:20px;display:flex;justify-content:flex-end;gap:15px}.secondary{height:54px;border:1px solid #cbd3df;background:#fff;border-radius:9px;padding:0 22px;color:#344054}
+
+.detail-head{border-bottom:1px solid #dfe4eb;padding-bottom:24px;margin-bottom:30px}.crumb{color:#718096;font-size:15px;margin-bottom:22px}.crumb b{color:#172033}.detail-title-row{display:flex;align-items:center;gap:14px}.detail-title-row h1{font-size:28px;margin:0}.detail-subject{font-size:20px;margin:8px 0;color:#263349}.created{color:#718096;font-size:15px}.detail-actions{margin-left:auto;display:flex;gap:12px}.outline-blue{height:55px;border:1px solid #2f80ed;background:#fff;color:#2f80ed;border-radius:9px;padding:0 20px;font-weight:650}.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:28px}.card{border:1px solid #dfe4eb;border-radius:15px;padding:28px;margin-bottom:22px}.card h3{font-size:18px;margin:0 0 22px}.description{font-size:16px;line-height:1.65;color:#5d697b}.timeline-item{display:flex;gap:18px;margin:0 0 18px}.dot{width:12px;height:12px;border-radius:50%;background:var(--green);margin-top:7px;flex:none}.dot.gray{background:#d5d9e0}.timeline-item strong{font-size:15px}.timeline-item p{margin:5px 0 0;color:#9aa4b3;font-size:14px}.comment-box{border-top:1px solid #e2e6ec;padding-top:18px;margin-top:15px}.comment-box input{width:100%;height:60px;border:1px solid #cbd3df;border-radius:9px;padding:0 14px}.comment-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.upload-btn{border:1px solid #cbd3df;background:#fff;border-radius:18px;padding:7px 14px;color:#526078}.send{background:var(--green);border:0;border-radius:9px;padding:12px 23px;font-weight:700}
+.details-list{display:grid;gap:20px}.detail-line{display:flex;justify-content:space-between;color:#718096;font-size:15px}.detail-line strong{color:#344054}.tracker{position:relative}.tracker:before{content:"";position:absolute;left:9px;top:17px;bottom:15px;width:2px;background:#e3e7ed}.step{display:flex;gap:17px;position:relative;margin-bottom:22px}.step-dot{width:20px;height:20px;border-radius:50%;border:2px solid #d8dde5;background:#fff;z-index:1}.step.active .step-dot{border-color:#df9600;background:#fff2cf}.step .txt{font-size:15px;color:#6f7888}.step.active .txt{color:#df9600;font-weight:650}.step small{display:block;margin-top:4px;color:#8a94a4}.task{display:flex;align-items:center;gap:10px;margin:13px 0;color:#465267}.check{width:19px;height:19px;border:1px solid #9da8b7;border-radius:5px}.check.done{background:var(--green);border-color:var(--green);position:relative}.check.done:after{content:"✓";position:absolute;color:#111;font-size:13px;left:3px;top:-1px}
+.attach{display:flex;gap:14px;align-items:center;border:1px solid #e1e5eb;background:#fafbfc;border-radius:9px;padding:12px;width:220px}.file-icon{font-size:25px;color:#c98900}.attach strong{display:block;font-size:14px}.attach small{color:#8791a0}
+
+.context-menu{position:fixed;right:78px;top:1015px;width:158px;background:#fff;border:1px solid #e2e6eb;border-radius:12px;box-shadow:0 6px 20px #0002;z-index:25;display:none}.context-menu.show{display:block}.menu-item{padding:16px 18px;font-size:14px;color:#667085}.menu-item.delete{color:#ff3b42}.menu-item:hover{background:#f7f8fa}
+
+@media(max-width:1200px){.stats{gap:12px}.stat{padding:20px}.tabs{overflow:auto}.search{width:300px}.sidebar{width:250px}.main{margin-left:250px}.header{padding-left:20px}.overlay{left:250px}.global-search{width:350px}.detail-grid{grid-template-columns:1fr 350px}}
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0;padding:120px 20px 30px}.header-title{font-size:24px}.global-search{display:none}.header-user{margin-left:auto}.overlay{left:0}.stats{grid-template-columns:1fr 1fr}.filters{flex-wrap:wrap}.tabs{width:100%;flex:none}.search-row{width:100%}.search{flex:1}.detail-grid{grid-template-columns:1fr}.modal{width:92%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <img src="cn-squad-logo.png" class="logo" alt="CN Squad">
+  <div class="collapse">◫</div><div class="header-title">Ticketing</div>
+  <div class="global-search"><span>⌕</span>Search by role, location........</div>
+  <div class="header-user"><span class="bell">♧<i>3</i></span><span class="user-name">Adaeze Obi</span><span class="avatar">AO</span><span class="moon">◐</span></div>
+</header>
+
+<aside class="sidebar">
+  <div class="nav-section">OVERVIEW</div>
+  <div class="nav-item" onclick="showScreen('all')"><span class="ico">⊞</span>Dashboard</div>
+  <div class="nav-section" style="margin-top:14px">CELEBRATIONS</div>
+  <div class="nav-item"><span class="ico">♟</span>Birthdays</div><div class="nav-item"><span class="ico">♙</span>Anniversaries</div><div class="nav-item"><span class="ico">♧</span>New Hires</div>
+  <div class="nav-section" style="margin-top:14px">WORK</div>
+  <div class="nav-item"><span class="ico">▣</span>Projects</div><div class="nav-item"><span class="ico">☑</span>Tasks</div>
+  <div class="nav-section" style="margin-top:14px">COMMUNICATION</div>
+  <div class="nav-item"><span class="ico">◌</span>Chat</div><div class="nav-item"><span class="ico">✉</span>CEO's Corner</div>
+  <div class="nav-item active"><span class="ico">▱</span>Ticketing</div>
+  <div class="nav-section" style="margin-top:14px">PLANNING</div>
+  <div class="nav-item"><span class="ico">□</span>Calendar</div><div class="nav-item"><span class="ico">◫</span>Leave Management</div><div class="nav-item"><span class="ico">▣</span>Pipeline</div>
+  <div class="nav-section" style="margin-top:14px">SYSTEM</div>
+  <div class="nav-item"><span class="ico">⚙</span>Settings</div><div class="nav-item"><span class="ico">▢</span>Documentation</div>
+  <div class="sidebar-user"><span class="avatar">AO</span><div><strong>Adaeze Obi</strong><small>Content Lead</small></div></div>
+</aside>
+
+<main class="main">
+<section id="all" class="screen active">
+  <div class="page-head"><div><h1>Ticketing</h1><p>Track and manage all your tickets across departments</p></div><button class="primary" onclick="openModal()">＋ Create Ticket</button></div>
+  <div class="stats">
+    <div class="stat"><div><div class="label">Total Tickets</div><div class="num">12</div></div><div class="stat-icon">▣</div></div>
+    <div class="stat"><div><div class="label">Open</div><div class="num">5</div></div><div class="stat-icon">◷</div></div>
+    <div class="stat"><div><div class="label">In Progress</div><div class="num" style="color:#172033">4</div></div><div class="stat-icon">⟳</div></div>
+    <div class="stat"><div><div class="label">Completed</div><div class="num">3</div></div><div class="stat-icon">✓</div></div>
+  </div>
+  <div class="filters">
+    <div class="tabs">
+      <button class="tab active" onclick="filterTab(this,'all')">All (12)</button><button class="tab" onclick="filterTab(this,'open')">Open (5)</button><button class="tab" onclick="filterTab(this,'progress')">In Progress (4)</button><button class="tab" onclick="filterTab(this,'completed')">Completed (3)</button><button class="tab" onclick="showScreen('received')">Received Tickets (3)</button>
+    </div>
+    <div class="search-row"><input id="ticketSearch" class="search" placeholder="⌕  Search by ticket ID, subject, or department..." oninput="searchRows()"><select class="select"><option>Filter by: Status</option><option>Open</option><option>In Progress</option><option>Completed</option></select></div>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>Ticket ID</th><th>Subject</th><th>Department</th><th>Priority</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="ticketRows">
+      <tr data-status="open"><td>TKT-001</td><td class="subject">Office supplies request</td><td>Admin &amp; Facilities</td><td><span class="priority medium">Medium</span></td><td>Aug 5, 2026</td><td><span class="status open">Open</span></td><td><div class="actions"><span onclick="showDetail()">⊙</span><span>♢</span><span class="delete">♧</span></div></td></tr>
+      <tr data-status="progress"><td>TKT-002</td><td class="subject">Figma license upgrade request</td><td>Engineering</td><td><span class="priority high">High</span></td><td>Aug 4, 2026</td><td><span class="status progress">In Progress</span></td><td><div class="actions"><span onclick="showDetail()">⊙</span><span>♢</span><span class="delete">♧</span></div></td></tr>
+      <tr data-status="open"><td>TKT-003</td><td class="subject">Payroll direct deposit issue</td><td>Finance</td><td><span class="priority urgent">Urgent</span></td><td>Aug 3, 2026</td><td><span class="status open">Open</span></td><td><div class="actions"><span onclick="showDetail()">⊙</span><span>♢</span><span class="delete">♧</span></div></td></tr>
+      <tr data-status="completed"><td>TKT-004</td><td class="subject">New hire workstation setup</td><td>Operations</td><td><span class="priority low">Low</span></td><td>Aug 2, 2026</td><td><span class="status completed">Completed</span></td><td><div class="actions"><span onclick="showDetail()">⊙</span><span>♢</span><span class="delete">♧</span></div></td></tr>
+      <tr data-status="progress"><td>TKT-005</td><td class="subject">CRM integration errors</td><td>Engineering</td><td><span class="priority high">High</span></td><td>Aug 1, 2026</td><td><span class="status progress">In Progress</span></td><td><div class="actions"><span onclick="showDetail()">⊙</span><span>♢</span><span class="delete">♧</span></div></td></tr>
+      <tr data-status="completed"><td>TKT-006</td><td class="subject">August marketing social collateral</td><td>Marketing</td><td><span class="priority medium">Medium</span></td><td>Jul 28, 2026</td><td><span class="status completed">Completed</span></td><td><div class="actions"><span onclick="showDetail()">⊙</span><span>♢</span><span class="delete">♧</span></div></td></tr>
+    </tbody></table>
+    <div class="footer"><span>Showing 1 to 6 of 12 entries</span><div class="pagination"><button>Previous</button><button>Next</button></div></div>
+  </div>
+</section>
+
+<section id="received" class="screen">
+  <div class="page-head"><div><h1>Received Tickets</h1><p>Tickets submitted to your department</p></div><button class="primary" onclick="openModal()">＋ Create Ticket</button></div>
+  <div class="stats">
+    <div class="stat"><div><div class="label">Total Tickets</div><div class="num">8</div></div><div class="stat-icon">▣</div></div>
+    <div class="stat"><div><div class="label">Open</div><div class="num">3</div></div><div class="stat-icon">◷</div></div>
+    <div class="stat"><div><div class="label">In Progress</div><div class="num" style="color:#172033">3</div></div><div class="stat-icon">⟳</div></div>
+    <div class="stat"><div><div class="label">Completed</div><div class="num">2</div></div><div class="stat-icon">✓</div></div>
+  </div>
+  <div class="filters"><div class="tabs"><button class="tab" onclick="showScreen('all')">All (12)</button><button class="tab">Open (5)</button><button class="tab">In Progress (4)</button><button class="tab">Completed (3)</button><button class="tab active">Received Tickets (8)</button></div><div class="search-row"><input class="search" placeholder="⌕  Search by ticket ID, subject, or department..."><select class="select"><option>Filter by: Status</option></select></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Ticket ID</th><th>Subject</th><th>Department</th><th>Priority</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    <tr><td>TKT-001</td><td class="subject">Office supplies request</td><td>Admin &amp; Facilities</td><td><span class="priority medium">Medium</span></td><td>Aug 5, 2026</td><td><span class="status open">Open</span></td><td>⋮</td></tr>
+    <tr><td>TKT-002</td><td class="subject">Figma license upgrade request</td><td>Engineering</td><td><span class="priority high">High</span></td><td>Aug 4, 2026</td><td><span class="status progress">In Progress</span></td><td>⋮</td></tr>
+    <tr><td>TKT-003</td><td class="subject">Payroll direct deposit issue</td><td>Finance</td><td><span class="priority urgent">Urgent</span></td><td>Aug 3, 2026</td><td><span class="status open">Open</span></td><td>⋮</td></tr>
+    <tr><td>TKT-004</td><td class="subject">New hire workstation setup</td><td>Operations</td><td><span class="priority low">Low</span></td><td>Aug 2, 2026</td><td><span class="status completed">Completed</span></td><td>⋮</td></tr>
+    <tr><td>TKT-005</td><td class="subject">CRM integration errors</td><td>Engineering</td><td><span class="priority high">High</span></td><td>Aug 1, 2026</td><td><span class="status progress">In Progress</span></td><td>⋮</td></tr>
+    <tr><td>TKT-006</td><td class="subject">August marketing social collateral</td><td>Marketing</td><td><span class="priority medium">Medium</span></td><td>Jul 28, 2026</td><td><span class="status completed">Completed</span></td><td>⋮</td></tr>
+  </tbody></table><div class="footer"><span>Showing 1 to 6 of 12 entries</span><div class="pagination"><button>Previous</button><button>Next</button></div></div></div>
+</section>
+
+<section id="detail" class="screen">
+  <div class="detail-head">
+    <div class="crumb">Ticketing　&gt;　<b>TKT-001</b></div>
+    <div class="detail-title-row"><h1>TKT-001</h1><span class="status open">Open</span><div class="detail-actions"><button class="outline-blue" onclick="alert('Status changed to In Progress')">Mark as In Progress</button><button class="primary" onclick="alert('Status changed to Completed')">Mark as Completed</button></div></div>
+    <div class="detail-subject">Office supplies request</div><div class="created">Created by Adaeze Obi • Aug 5, 2026</div>
+  </div>
+  <div class="detail-grid">
+    <div><div class="card"><h3>Description</h3><div class="description">We urgently need new whiteboard markers (black, blue, red) and post-it notes for the main collaboration room. The current stock is depleted. Please approve as we have an upcoming planning session on Monday.</div></div>
+    <div class="card"><h3>Activity &amp; Comments</h3><div class="timeline-item"><span class="dot"></span><div><strong>John Doe (HOD) updated status to <span style="color:#287ff0">In Progress.</span></strong><p>Aug 6, 2026, 2:15 PM</p></div></div><div class="timeline-item"><span class="dot gray"></span><div><strong>John Doe commented: "Requested supply orders from vendor."</strong><p>Aug 6, 2026, 2:20 PM</p></div></div><div class="comment-box"><input placeholder="Add a comment or internal note..."><div class="comment-foot"><button class="upload-btn">⌕ Upload File</button><button class="send">Send</button></div></div></div></div>
+    <aside><div class="card"><h3>Ticket Details</h3><div class="details-list"><div class="detail-line"><span>Department</span><strong>Admin &amp; Facilities</strong></div><div class="detail-line"><span>Priority</span><strong>• Medium</strong></div><div class="detail-line"><span>Created</span><strong>Aug 5, 2026</strong></div><div class="detail-line"><span>Assigned HOD</span><strong>John Doe</strong></div></div></div>
+    <div class="card"><h3>Status Tracker</h3><div class="tracker"><div class="step active"><span class="step-dot"></span><div class="txt">Open<small>23-08-2026 11:52 AM</small></div></div><div class="step"><span class="step-dot"></span><div class="txt">In Progress<small>Pending</small></div></div><div class="step"><span class="step-dot"></span><div class="txt">Completed<small>Pending</small></div></div></div></div>
+    <div class="card"><h3>Linked Tasks</h3><div class="task"><span class="check done"></span>Order markers from vendor</div><div class="task"><span class="check"></span>Distribute post-it notes</div></div><div class="card"><h3>Linked Project</h3><div class="detail-line"><span>Project</span><strong style="background:#f1f2f4;padding:7px 12px;border-radius:7px">Office Overhaul 2026</strong></div></div></aside>
+  </div>
+</section>
+
+<section id="hod-detail" class="screen">
+  <div class="detail-head"><div class="crumb">Ticketing　&gt;　<b>TKT-001</b></div><div class="detail-title-row"><h1>TKT-001</h1><span class="status open">Open</span><div class="detail-actions"><button class="outline-blue">Mark as In Progress</button><button class="primary">Mark as Completed</button></div></div><div class="detail-subject">Office supplies request</div><div class="created">Created by Adaeze Obi • Aug 5, 2026</div></div>
+  <div class="detail-grid">
+    <div><div class="card"><h3>Description</h3><div class="description">We urgently need new whiteboard markers (black, blue, red) and post-it notes for the main collaboration room. The current stock is depleted. Please approve as we have an upcoming planning session on Monday.</div></div>
+    <div class="card"><h3>Attachments</h3><div class="attach"><span class="file-icon">▣</span><div><strong>supplies_list.pdf</strong><small>1.2 MB</small></div></div></div>
+    <div class="card"><h3>Activity &amp; Comments</h3><div class="timeline-item"><span class="dot"></span><div><strong>Adaeze Obi created this ticket.</strong><p>Aug 5, 2026, 10:24 AM</p></div></div><div class="comment-box"><input placeholder="Write a comment or reply..."><div class="comment-foot"><button class="upload-btn">⌕ Upload File</button><button class="send">Send</button></div></div></div></div>
+    <aside><div class="card"><h3>Ticket Details</h3><div class="details-list"><div class="detail-line"><span>Department</span><strong>Admin &amp; Facilities</strong></div><div class="detail-line"><span>Priority</span><strong class="priority medium">Medium</strong></div><div class="detail-line"><span>Created</span><strong>Aug 5, 2026</strong></div><div class="detail-line"><span>Last Updated</span><strong>Aug 7, 2026</strong></div><div class="detail-line"><span>Assigned HOD</span><strong>John Doe</strong></div></div></div><div class="card"><h3>Status Tracker</h3><div class="tracker"><div class="step active"><span class="step-dot"></span><div class="txt">Open<small>23-08-2026 11:52 AM</small></div></div><div class="step"><span class="step-dot"></span><div class="txt">In Progress<small>Pending</small></div></div><div class="step"><span class="step-dot"></span><div class="txt">Completed<small>Pending</small></div></div></div></div></aside>
+  </div>
+</section>
+</main>
+
+<div id="modalOverlay" class="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head"><h2>Create New Ticket</h2><button class="close" onclick="closeModal()">×</button></div>
+    <div class="field"><label>Subject</label><input placeholder="e.g. Office supplies request"></div>
+    <div class="two"><div class="field"><label>Department</label><select><option>Admin &amp; Facilities</option><option>Engineering</option><option>Finance</option></select></div><div class="field"><label>Priority</label><select><option>Medium</option><option>High</option><option>Urgent</option><option>Low</option></select></div></div>
+    <div class="field"><label>Description</label><textarea placeholder="Please provide a detailed description of your request or issue..."></textarea></div>
+    <div class="field"><label>Attachments</label><div class="upload"><div><div style="font-size:28px">♧</div><strong>Click to upload</strong> or drag and drop<br><small>SVG, PNG, JPG or PDF (max. 10MB)</small></div></div></div>
+    <div class="modal-foot"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="submitTicket()">Submit Ticket</button></div>
+  </div>
+</div>
+<div id="menu" class="context-menu"><div class="menu-item" onclick="showDetail()">◉　View</div><div class="menu-item">✓　In Progress</div><div class="menu-item delete">♧　Delete</div></div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function openModal(){document.getElementById('modalOverlay').classList.add('show')}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
+function submitTicket(){closeModal();alert('Ticket submitted successfully.')}
+function showDetail(){showScreen('detail')}
+function filterTab(btn,status){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('#ticketRows tr').forEach(r=>r.style.display=(status==='all'||r.dataset.status===status)?'':'none');
+}
+function searchRows(){
+  const q=document.getElementById('ticketSearch').value.toLowerCase();
+  document.querySelectorAll('#ticketRows tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
